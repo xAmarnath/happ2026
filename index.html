@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎆 New Year 2026 Countdown</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0a0015 0%, #1a0030 30%, #0d001a 70%, #000510 100%);
+            font-family: 'Poppins', 'Segoe UI', Tahoma, sans-serif;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        /* Starfield background */
+        .stars {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 2s infinite ease-in-out;
+        }
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.3); }
+        }
+
+        /* Main container */
+        .container {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        /* Title */
+        .title {
+            font-size: 2.5rem;
+            font-weight: 300;
+            color: #ffd700;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+            margin-bottom: 1rem;
+            letter-spacing: 0.3em;
+            animation: glow 2s infinite alternate;
+        }
+        @keyframes glow {
+            from { text-shadow: 0 0 20px rgba(255, 215, 0, 0.5); }
+            to { text-shadow: 0 0 40px rgba(255, 215, 0, 0.8), 0 0 60px rgba(255, 150, 0, 0.4); }
+        }
+
+        /* Countdown display */
+        .countdown {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 2rem 0;
+        }
+        .time-block {
+            background: linear-gradient(145deg, rgba(255,215,0,0.15), rgba(255,100,0,0.1));
+            border: 2px solid rgba(255, 215, 0, 0.4);
+            border-radius: 15px;
+            padding: 1.5rem 2rem;
+            min-width: 120px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .time-block:hover {
+            transform: translateY(-10px) scale(1.05);
+            border-color: #ffd700;
+            box-shadow: 0 20px 40px rgba(255, 215, 0, 0.3);
+        }
+        .time-value {
+            font-size: 4rem;
+            font-weight: 900;
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(180deg, #ffd700, #ff8c00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+        }
+        .time-label {
+            font-size: 0.9rem;
+            color: #ffcc80;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            margin-top: 0.5rem;
+        }
+
+        /* Epic mode (last 20 seconds) */
+        .epic-mode .time-block {
+            animation: epicPulse 0.5s infinite alternate;
+            border-color: #ff0040;
+            box-shadow: 0 0 50px rgba(255, 0, 64, 0.5);
+        }
+        .epic-mode .time-value {
+            background: linear-gradient(180deg, #ff0040, #ff6600, #ffd700);
+            -webkit-background-clip: text;
+            background-clip: text;
+            animation: epicColors 0.3s infinite;
+        }
+        @keyframes epicPulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.05); }
+        }
+        @keyframes epicColors {
+            0% { filter: hue-rotate(0deg); }
+            100% { filter: hue-rotate(30deg); }
+        }
+
+        /* Year display */
+        .year-display {
+            font-size: 8rem;
+            font-weight: 900;
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(180deg, #ffd700, #ff4500, #ff0080);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: none;
+            margin: 1rem 0;
+            opacity: 0.9;
+            transition: all 0.5s ease;
+        }
+
+        /* Message */
+        .message {
+            font-size: 1.5rem;
+            color: #ffcc80;
+            margin-top: 1rem;
+            text-shadow: 0 0 20px rgba(255, 200, 100, 0.5);
+        }
+
+        /* Celebration mode */
+        .celebration {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 100;
+            background: radial-gradient(ellipse at center, rgba(20,0,40,0.9), rgba(0,0,10,0.95));
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .celebration.active {
+            display: flex;
+            animation: fadeIn 1s ease;
+        }
+        .celebration h1 {
+            font-size: 6rem;
+            background: linear-gradient(180deg, #ffd700, #ff6600, #ff0080, #00ffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: rainbow 2s infinite;
+            text-align: center;
+        }
+        .celebration h2 {
+            font-size: 3rem;
+            color: #ffd700;
+            animation: pulse 1s infinite;
+        }
+        @keyframes rainbow {
+            0%, 100% { filter: hue-rotate(0deg); }
+            50% { filter: hue-rotate(60deg); }
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Fireworks canvas */
+        #fireworks {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        /* Floating emojis */
+        .emoji-rain {
+            position: fixed;
+            font-size: 2rem;
+            animation: fall linear forwards;
+            z-index: 60;
+            pointer-events: none;
+        }
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Interactive hint */
+        .hint {
+            position: fixed;
+            bottom: 2rem;
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.4);
+            z-index: 10;
+        }
+
+        /* Countdown ring for last 20 seconds */
+        .countdown-ring {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            border: 4px solid transparent;
+            pointer-events: none;
+            z-index: 5;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+        .epic-mode .countdown-ring {
+            opacity: 1;
+            border-color: rgba(255, 0, 64, 0.3);
+            animation: ringPulse 1s infinite;
+        }
+        @keyframes ringPulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.5; }
+            50% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .title {
+                font-size: 1.5rem;
+                letter-spacing: 0.15em;
+            }
+            .year-display {
+                font-size: 4rem;
+            }
+            .countdown {
+                gap: 0.8rem;
+            }
+            .time-block {
+                padding: 1rem 1.2rem;
+                min-width: 80px;
+            }
+            .time-value {
+                font-size: 2.5rem;
+            }
+            .time-label {
+                font-size: 0.7rem;
+            }
+            .message {
+                font-size: 1.1rem;
+            }
+            .celebration h1 {
+                font-size: 2.5rem;
+                padding: 0 1rem;
+            }
+            .celebration h2 {
+                font-size: 2rem;
+            }
+            .countdown-ring {
+                width: 280px;
+                height: 280px;
+            }
+            .hint {
+                font-size: 0.75rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .title {
+                font-size: 1.2rem;
+            }
+            .year-display {
+                font-size: 3rem;
+            }
+            .countdown {
+                gap: 0.5rem;
+            }
+            .time-block {
+                padding: 0.8rem 1rem;
+                min-width: 70px;
+            }
+            .time-value {
+                font-size: 2rem;
+            }
+            .time-label {
+                font-size: 0.6rem;
+            }
+            .celebration h1 {
+                font-size: 1.8rem;
+            }
+            .celebration h2 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+    <canvas id="fireworks"></canvas>
+    <div class="countdown-ring"></div>
+
+    <div class="container" id="countdown-container">
+        <h1 class="title">NEW YEAR COUNTDOWN</h1>
+        <div class="year-display" id="year">2026</div>
+        <div class="countdown" id="countdown">
+            <div class="time-block" onclick="createSparkle(event)">
+                <div class="time-value" id="days">00</div>
+                <div class="time-label">Days</div>
+            </div>
+            <div class="time-block" onclick="createSparkle(event)">
+                <div class="time-value" id="hours">00</div>
+                <div class="time-label">Hours</div>
+            </div>
+            <div class="time-block" onclick="createSparkle(event)">
+                <div class="time-value" id="minutes">00</div>
+                <div class="time-label">Minutes</div>
+            </div>
+            <div class="time-block" onclick="createSparkle(event)">
+                <div class="time-value" id="seconds">00</div>
+                <div class="time-label">Seconds</div>
+            </div>
+        </div>
+        <p class="message" id="message">Until the celebration begins!</p>
+    </div>
+
+    <div class="celebration" id="celebration">
+        <h1>🎆 HAPPY NEW YEAR 🎆</h1>
+        <h2>2026</h2>
+    </div>
+
+    <p class="hint">Click on the time blocks for sparkles ✨</p>
+
+    <script>
+        // IST timezone offset (UTC+5:30)
+        const IST_OFFSET = 5.5 * 60 * 60 * 1000;
+        
+        // Target: January 1, 2026, 00:00:00 IST
+        const NEW_YEAR = new Date('2026-01-01T00:00:00+05:30').getTime();
+
+        // Create starfield
+        function createStars() {
+            const container = document.getElementById('stars');
+            for (let i = 0; i < 150; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.width = star.style.height = (Math.random() * 3 + 1) + 'px';
+                star.style.animationDelay = Math.random() * 2 + 's';
+                star.style.animationDuration = (Math.random() * 2 + 1) + 's';
+                container.appendChild(star);
+            }
+        }
+        createStars();
+
+        // Fireworks system
+        const canvas = document.getElementById('fireworks');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        let particles = [];
+        let fireworksActive = false;
+
+        class Particle {
+            constructor(x, y, color, velocity, gravity = 0.05, fade = 0.015) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                this.velocity = velocity;
+                this.alpha = 1;
+                this.gravity = gravity;
+                this.fade = fade;
+            }
+            update() {
+                this.velocity.y += this.gravity;
+                this.x += this.velocity.x;
+                this.y += this.velocity.y;
+                this.alpha -= this.fade;
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function createFirework(x, y) {
+            const colors = ['#ffd700', '#ff6600', '#ff0080', '#00ffff', '#ff0040', '#00ff00', '#ff00ff'];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const particleCount = 80;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const angle = (Math.PI * 2 / particleCount) * i;
+                const speed = Math.random() * 6 + 2;
+                particles.push(new Particle(x, y, color, {
+                    x: Math.cos(angle) * speed,
+                    y: Math.sin(angle) * speed
+                }));
+            }
+        }
+
+        function animateFireworks() {
+            // Clear canvas with transparency (not black fill)
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            particles = particles.filter(p => p.alpha > 0);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            
+            if (fireworksActive && Math.random() < 0.15) {
+                createFirework(
+                    Math.random() * canvas.width,
+                    Math.random() * canvas.height * 0.6
+                );
+            }
+            
+            requestAnimationFrame(animateFireworks);
+        }
+        animateFireworks();
+
+        // Click to create sparkles
+        function createSparkle(event) {
+            const x = event.clientX;
+            const y = event.clientY;
+            const colors = ['#ffd700', '#ffffff', '#ff6600'];
+            for (let i = 0; i < 20; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 4 + 1;
+                particles.push(new Particle(x, y, colors[Math.floor(Math.random() * colors.length)], {
+                    x: Math.cos(angle) * speed,
+                    y: Math.sin(angle) * speed
+                }, 0.02, 0.03));
+            }
+        }
+
+        // Emoji rain
+        function createEmojiRain() {
+            const emojis = ['🎆', '🎇', '🎉', '🎊', '✨', '🌟', '💫', '🥳', '🍾', '🥂'];
+            const emoji = document.createElement('div');
+            emoji.className = 'emoji-rain';
+            emoji.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+            emoji.style.left = Math.random() * 100 + '%';
+            emoji.style.top = '-50px';
+            emoji.style.animationDuration = (Math.random() * 3 + 2) + 's';
+            document.body.appendChild(emoji);
+            setTimeout(() => emoji.remove(), 5000);
+        }
+
+        // Countdown logic
+        let isNewYear = false;
+        let wasEpic = false;
+
+        function updateCountdown() {
+            const now = Date.now();
+            const diff = NEW_YEAR - now;
+
+            if (diff <= 0 && !isNewYear) {
+                isNewYear = true;
+                document.getElementById('celebration').classList.add('active');
+                document.getElementById('countdown-container').style.display = 'none';
+                fireworksActive = true;
+                
+                // Intense emoji rain
+                setInterval(createEmojiRain, 200);
+                return;
+            }
+
+            if (diff <= 0) return;
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            document.getElementById('days').textContent = String(days).padStart(2, '0');
+            document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+
+            // Epic mode for last 20 seconds
+            const totalSeconds = diff / 1000;
+            const container = document.getElementById('countdown-container');
+            
+            if (totalSeconds <= 20 && totalSeconds > 0) {
+                container.classList.add('epic-mode');
+                
+                if (!wasEpic) {
+                    wasEpic = true;
+                    // Start fireworks early
+                    fireworksActive = true;
+                }
+                
+                // Update message
+                if (totalSeconds <= 10) {
+                    document.getElementById('message').textContent = `${Math.ceil(totalSeconds)}...`;
+                    document.getElementById('message').style.fontSize = '3rem';
+                } else {
+                    document.getElementById('message').textContent = 'GET READY!!! 🎉';
+                }
+                
+                // Random sparkles during epic mode
+                if (Math.random() < 0.3) {
+                    createFirework(
+                        Math.random() * window.innerWidth,
+                        Math.random() * window.innerHeight * 0.5
+                    );
+                }
+            } else {
+                container.classList.remove('epic-mode');
+                document.getElementById('message').textContent = 'Until the celebration begins!';
+                document.getElementById('message').style.fontSize = '1.5rem';
+            }
+        }
+
+        // Update every 100ms for smooth countdown
+        setInterval(updateCountdown, 100);
+        updateCountdown();
+
+        // Random ambient fireworks on click
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('.time-block')) return;
+            createFirework(e.clientX, e.clientY);
+        });
+    </script>
+</body>
+</html>
